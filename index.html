@@ -452,6 +452,57 @@
       pointer-events: none;
       z-index: 40;
     }
+    /* ===== Araç şekilleri (araba / otobüs) ===== */
+    .car {
+      width: 52px;
+      height: 52px;
+      background: none;
+      border: none;
+      box-shadow: none;
+      filter: drop-shadow(0 3px 2px rgba(15, 23, 42, 0.35));
+    }
+    .car::after { display: none; }
+    .car.hint-glow {
+      outline: none;
+      box-shadow: none;
+      filter: drop-shadow(0 0 5px #fde047) drop-shadow(0 0 10px #fde047);
+    }
+    .vehicle {
+      display: block;
+      width: 40px;
+      height: 52px;
+      transform: rotate(var(--rot, 0deg));
+      pointer-events: none;
+    }
+
+    /* Park yuvasındaki otobüs */
+    .parked-bus {
+      position: relative;
+      justify-content: center;
+      padding: 0;
+      background: none;
+      border: none;
+      box-shadow: none;
+    }
+    .parked-bus .vehicle {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: none;
+    }
+    .parked-bus .bus-windshield { display: none; }
+    .parked-bus .seats { position: relative; z-index: 1; }
+
+    /* Yolcular (yuvarlak figürler) */
+    .passenger {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      padding: 0;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 50%), var(--c, #888);
+    }
+    .passenger::before { display: none; }
   </style>
 </head>
 <body>
@@ -485,11 +536,11 @@
 
   <div class="powerups-bar">
     <button class="power-btn gold" id="vipBtn">
-      <span>👑 VIP Yuva</span>
+      <span>🔓 Yuva Aç</span>
       <span class="power-cost" id="vipCostText">💰 30</span>
     </button>
     <button class="power-btn" id="shuffleBtn">
-      <span>🔀 Kuyruğu Karıştır</span>
+      <span>🧩 Karışığı Düzelt</span>
       <span class="power-cost">💰 20</span>
     </button>
     <button class="power-btn" id="hintBtn">
@@ -600,6 +651,7 @@
     let blockedTaps = 0;
     let hintCoord = null;
     let busy = false;
+    const SLOT_COST = 25; // kilitli bir yuvayı açma maliyeti (💰)
 
     const levelTitle = document.getElementById("levelTitle");
     const coinsText = document.getElementById("coinsText");
@@ -751,8 +803,23 @@ rows = data.rows;
         queue.push(col, col, col);
       });
 
-      // 5 standart yuva + 6. yuva VIP (kilitli başlar)
-      slots = [null, null, null, null, null, "LOCKED"];
+      // Yolcuları karıştır
+      for (let i = queue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [queue[i], queue[j]] = [queue[j], queue[i]];
+      }
+      // Oyun ölü başlamasın: öndeki yolcunun rengi, çıkabilen bir araçla eşleşsin
+      const exitColors = new Set();
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (grid[r][c] && canCarExit(r, c)) exitColors.add(grid[r][c].color);
+        }
+      }
+      const k = queue.findIndex((col) => exitColors.has(col));
+      if (k > 0) [queue[0], queue[k]] = [queue[k], queue[0]];
+
+      // 2 yuva açık başlar, diğer 4 yuva 💰 ile açılır (son yuva VIP)
+      slots = [null, null, null, "LOCKED", "LOCKED", "LOCKED"];
       levelTitle.textContent = `Seviye ${levelIndex + 1}`;
       renderAll();
     }
@@ -771,22 +838,24 @@ rows = data.rows;
       return true;
     }
 
-    function unlockVipSlot() {
-      if (vipUnlocked) return;
-      if (coins < 30) {
-        showToast("Yetersiz altın! (30 💰 gerekli)");
+    function unlockSlot(idx) {
+      if (idx === undefined) idx = slots.indexOf("LOCKED");
+      if (idx === -1 || slots[idx] !== "LOCKED") return;
+      if (coins < SLOT_COST) {
+        showToast(`Yetersiz altın! (${SLOT_COST} 💰 gerekli)`);
         beep(150, 0.14, "sawtooth");
         return;
       }
-      coins -= 30;
-      vipUnlocked = true;
-      slots[5] = null;
+      coins -= SLOT_COST;
+      slots[idx] = null;
       saveProgress();
       beep(780, 0.15, "triangle");
-      showToast("👑 VIP Yuva açıldı!");
+      showToast("🔓 Yeni yuva açıldı!");
       renderAll();
     }
 
+    // Karışığı düzelt: aynı renkleri yan yana dizer.
+    // Önce parktaki araçların, sonra çıkabilen araçların renkleri gelir.
     function useShuffle() {
       if (busy || queue.length <= 1) return;
       if (coins < 20) {
@@ -797,28 +866,23 @@ rows = data.rows;
       coins -= 20;
       saveProgress();
 
-      // Parktaki araçların renklerini öne alacak şekilde akıllı karıştırma
-      const activeColors = slots
-        .filter((s) => s && typeof s === "object")
-        .map((s) => s.color);
-
-      if (activeColors.length > 0) {
-        const prioritized = [];
-        const rest = [];
-        for (const p of queue) {
-          if (activeColors.includes(p)) prioritized.push(p);
-          else rest.push(p);
-        }
-        queue = [...prioritized, ...rest];
-      } else {
-        for (let i = queue.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [queue[i], queue[j]] = [queue[j], queue[i]];
+      const parked = slots.filter((s) => s && typeof s === "object").map((s) => s.color);
+      const exitable = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (grid[r][c] && canCarExit(r, c)) exitable.push(grid[r][c].color);
         }
       }
+      const rank = (col) => (parked.includes(col) ? 0 : exitable.includes(col) ? 1 : 2);
+      const firstIdx = {};
+      queue.forEach((col, i) => {
+        if (!(col in firstIdx)) firstIdx[col] = i;
+      });
+      const colors = Object.keys(firstIdx).sort((x, y) => rank(x) - rank(y) || firstIdx[x] - firstIdx[y]);
+      queue = colors.flatMap((col) => queue.filter((x) => x === col));
 
       beep(660, 0.14, "triangle");
-      showToast("🔀 Yolcu sırası düzenlendi!");
+      showToast("🧩 Yolcular renklerine göre dizildi!");
       renderAll();
       processBoarding();
     }
@@ -872,7 +936,7 @@ rows = data.rows;
 
       const freeSlotIndex = slots.findIndex((s) => s === null);
       if (freeSlotIndex === -1) {
-        showToast("Yuvalar dolu! VIP yuvayı açabilirsin.");
+        showToast("Yuvalar dolu! 💰 ile yeni yuva açabilirsin.");
         beep(140, 0.15, "sawtooth");
         return;
       }
@@ -955,7 +1019,8 @@ rows = data.rows;
       }
 
       const hasFreeSlot = slots.some((s) => s === null);
-      if (!hasFreeSlot) {
+      const canBuySlot = slots.includes("LOCKED") && coins >= SLOT_COST;
+      if (!hasFreeSlot && !canBuySlot) {
         beep(150, 0.3, "sawtooth");
         starsDisplay.textContent = "💥";
         overlayTitle.textContent = "Durak Doldu!";
@@ -966,10 +1031,42 @@ rows = data.rows;
       }
     }
 
+    const ROT = { UP: 0, RIGHT: 90, DOWN: 180, LEFT: 270 };
+
+    // Yukarıdan görünüşlü araba / otobüs çizimi (yukarı bakacak şekilde çizilir, döndürülür)
+    function vehicleSVG(type, hex, arrow) {
+      const bus = type === "bus";
+      const dark = 'fill="#0f172a"';
+      const body = bus
+        ? '<rect x="8" y="2" width="24" height="48" rx="7"'
+        : '<rect x="7" y="6" width="26" height="40" rx="10"';
+      const wheels = bus
+        ? [[5, 9], [31, 9], [5, 36], [31, 36]].map(([x, y]) => `<rect x="${x}" y="${y}" width="4" height="10" rx="2" ${dark}/>`).join("")
+        : [[4, 11], [32, 11], [4, 32], [32, 32]].map(([x, y]) => `<rect x="${x}" y="${y}" width="4" height="9" rx="2" ${dark}/>`).join("");
+      const glass = bus
+        ? `<rect x="11" y="5" width="18" height="7" rx="3" ${dark} opacity=".78"/><rect x="12" y="45" width="16" height="3" rx="1.5" ${dark} opacity=".6"/>`
+        : `<rect x="11" y="12" width="18" height="7" rx="3" ${dark} opacity=".78"/><rect x="12" y="34" width="16" height="6" rx="3" ${dark} opacity=".6"/>`;
+      const roof = bus
+        ? '<rect x="11" y="14" width="18" height="30" rx="4" fill="#fff" opacity=".2"/>'
+        : '<rect x="11" y="20" width="18" height="13" rx="4" fill="#fff" opacity=".2"/>';
+      const lights = bus ? "" :
+        '<circle cx="12" cy="9" r="2" fill="#fef08a"/><circle cx="28" cy="9" r="2" fill="#fef08a"/>' +
+        '<rect x="10" y="43" width="5" height="2" rx="1" fill="#b91c1c"/><rect x="25" y="43" width="5" height="2" rx="1" fill="#b91c1c"/>';
+      const arrowPath = !arrow ? "" : (bus
+        ? '<path d="M20 17 L28 26 H23 V42 H17 V26 H12 Z"'
+        : '<path d="M20 19 L27.5 26.5 H23 V33 H17 V26.5 H12.5 Z"') +
+        ' fill="#fff" stroke="#0f172a" stroke-opacity=".3" stroke-width="1" stroke-linejoin="round"/>';
+      return `<svg class="vehicle" viewBox="0 0 40 52" style="color:${hex}" aria-hidden="true">` +
+        '<defs><linearGradient id="vg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".35"/>' +
+        '<stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>' +
+        wheels + body + ' fill="currentColor"/>' + body + ' fill="url(#vg)"/>' + glass + roof + lights + arrowPath + '</svg>';
+    }
+
     function renderAll() {
       coinsText.textContent = coins;
-      vipBtn.disabled = vipUnlocked || coins < 30;
-      vipCostText.textContent = vipUnlocked ? "Açık ✓" : "💰 30";
+      const lockedLeft = slots.includes("LOCKED");
+      vipBtn.disabled = !lockedLeft || coins < SLOT_COST;
+      vipCostText.textContent = lockedLeft ? `💰 ${SLOT_COST}` : "Hepsi açık ✓";
       shuffleBtn.disabled = coins < 20 || queue.length <= 1;
       hintBtn.disabled = coins < 15;
 
@@ -979,7 +1076,7 @@ rows = data.rows;
       queue.slice(0, 12).forEach((colorKey, idx) => {
         const p = document.createElement("div");
         p.className = idx === 0 ? "passenger front" : "passenger";
-        p.style.background = COLORS[colorKey].hex;
+        p.style.setProperty("--c", COLORS[colorKey].hex);
         queueTrack.appendChild(p);
       });
 
@@ -989,14 +1086,14 @@ rows = data.rows;
         const slotEl = document.createElement("div");
         if (slot === "LOCKED") {
           slotEl.className = "slot vip-locked";
-          slotEl.innerHTML = "👑<br>VIP";
-          slotEl.addEventListener("click", unlockVipSlot);
+          slotEl.innerHTML = (idx === 5 ? "👑" : "🔒") + "<br>💰" + SLOT_COST;
+          slotEl.addEventListener("click", () => unlockSlot(idx));
         } else {
           slotEl.className = idx === 5 ? "slot vip-unlocked" : "slot";
           if (slot && typeof slot === "object") {
             const bus = document.createElement("div");
             bus.className = "parked-bus";
-            bus.style.background = COLORS[slot.color].hex;
+            bus.insertAdjacentHTML("afterbegin", vehicleSVG("bus", COLORS[slot.color].hex, false));
 
             const windshield = document.createElement("div");
             windshield.className = "bus-windshield";
@@ -1028,8 +1125,9 @@ rows = data.rows;
             const carEl = document.createElement("div");
             const isHint = hintCoord === `${r},${c}`;
             carEl.className = isHint ? "car hint-glow" : "car";
-            carEl.style.background = COLORS[car.color].hex;
-            carEl.textContent = DIRS[car.dir].arrow;
+            carEl.innerHTML = vehicleSVG((r + c) % 3 === 1 ? "bus" : "car", COLORS[car.color].hex, true);
+            carEl.style.setProperty("--rot", ROT[car.dir] + "deg");
+            
             carEl.addEventListener("pointerdown", () => handleCarTap(r, c, carEl));
             cellEl.appendChild(carEl);
           }
@@ -1067,7 +1165,7 @@ rows = data.rows;
     });
 
     document.getElementById("restartBtn").addEventListener("click", loadLevel);
-    vipBtn.addEventListener("click", unlockVipSlot);
+    vipBtn.addEventListener("click", () => unlockSlot());
     shuffleBtn.addEventListener("click", useShuffle);
     hintBtn.addEventListener("click", useHint);
 

@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Renkli Durak Pro</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 26%, #e2e8f0 26%, #cbd5e1 100%);
+      color: #0f172a;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Üst Bilgi Çubuğu */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .icon-btn {
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .level-pill {
+      background: #1e293b;
+      border: 1px solid #475569;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .coin-badge {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #451a03;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 2px 0 #b45309;
+    }
+
+    /* Yolcu Kuyruğu Alanı */
+    .queue-section {
+      background: #4ade80;
+      border-bottom: 4px solid #16a34a;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .queue-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #052e16;
+      display: flex;
+      justify-content: space-between;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .queue-track {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #334155;
+      padding: 8px 10px;
+      border-radius: 14px;
+      min-height: 48px;
+      overflow: hidden;
+      border: 2px solid #1e293b;
+    }
+
+    .passenger {
+      width: 24px;
+      height: 30px;
+      border-radius: 12px 12px 7px 7px;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 3px;
+      transition: transform 0.2s ease;
+    }
+
+    .passenger::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .passenger.front {
+      transform: scale(1.18);
+      outline: 2.5px solid #fde047;
+    }
+
+    /* Park / Bekleme Yuvaları */
+    .slots-section {
+      background: #475569;
+      padding: 9px 10px;
+      border-bottom: 4px solid #334155;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .slot {
+      height: 64px;
+      border-radius: 11px;
+      border: 2px dashed rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      position: relative;
+    }
+
+    .slot.vip-locked {
+      border: 2px dashed #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .slot.vip-unlocked {
+      border: 2px solid #fbbf24;
+    }
+
+    .parked-bus {
+      width: 100%;
+      height: 100%;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 3px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      animation: popIn 0.22s ease;
+    }
+
+    .bus-windshield {
+      width: 78%;
+      height: 10px;
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 4px;
+    }
+
+    .seats {
+      display: flex;
+      gap: 3px;
+    }
+
+    .seat {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .seat.filled {
+      background: #ffffff;
+      box-shadow: 0 0 6px #ffffff;
+    }
+
+    /* Otopark / Araç Izgarası */
+    .board-section {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      position: relative;
+    }
+
+    .board {
+      display: grid;
+      gap: 7px;
+      background: #94a3b8;
+      padding: 10px;
+      border-radius: 18px;
+      box-shadow: inset 0 3px 8px rgba(15, 23, 42, 0.25), 0 8px 20px rgba(15, 23, 42, 0.2);
+      border: 3px solid #64748b;
+    }
+
+    .cell {
+      width: 52px;
+      height: 52px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .car {
+      width: 46px;
+      height: 46px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+      border: 2.5px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.4);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+
+    .car::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 7px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+    }
+
+    .car:active {
+      transform: scale(0.92);
+    }
+
+    .car.blocked {
+      animation: shake 0.28s ease;
+    }
+
+    .car.hint-glow {
+      outline: 3.5px solid #fde047;
+      box-shadow: 0 0 18px #fde047, 0 4px 0 rgba(15, 23, 42, 0.4);
+      animation: pulseHint 0.9s infinite alternate;
+    }
+
+    /* Alt Güç Çubuğu */
+    .powerups-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 12px 14px;
+      background: #1e293b;
+      border-top: 2px solid #334155;
+    }
+
+    .power-btn {
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      box-shadow: 0 3px 0 #1d4ed8;
+      cursor: pointer;
+    }
+
+    .power-btn.gold {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      color: #451a03;
+      box-shadow: 0 3px 0 #92400e;
+    }
+
+    .power-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .power-cost {
+      font-size: 11px;
+      opacity: 0.92;
+    }
+
+    /* Bildirim Toast */
+    .toast {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fde047;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0.3; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pulseHint {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    /* Seviye Sonu & Seçici Ekranları */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(5px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #f8fafc;
+      padding: 24px;
+      z-index: 25;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .overlay h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      color: #38bdf8;
+    }
+
+    .stars-display {
+      font-size: 32px;
+      margin-bottom: 10px;
+      letter-spacing: 4px;
+    }
+
+    .overlay p {
+      margin: 0 0 20px;
+      max-width: 320px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      font-size: 15px;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      border: none;
+      padding: 14px 30px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 800;
+      box-shadow: 0 5px 0 #15803d;
+      cursor: pointer;
+    }
+
+    .level-list {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 320px;
+      margin-bottom: 20px;
+    }
+
+    .lvl-item {
+      padding: 12px 0;
+      border-radius: 12px;
+      background: #334155;
+      color: #fff;
+      font-weight: 800;
+      border: 2px solid #475569;
+      cursor: pointer;
+    }
+
+    .lvl-item.current {
+      border-color: #38bdf8;
+      background: #0284c7;
+    }
+
+    .lvl-item.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="toast" id="toast"></div>
+
+  <div class="topbar">
+    <button class="icon-btn" id="restartBtn">↺ Yenile</button>
+    <div class="level-pill" id="levelSelectBtn">
+      <span id="levelTitle">Seviye 1</span>
+      <span>▾</span>
+    </div>
+    <div class="coin-badge">💰 <span id="coinsText">50</span></div>
+  </div>
+
+  <div class="queue-section">
+    <div class="queue-label">
+      <span>Durak Kuyruğu (Soldan Biner)</span>
+      <span id="remainingText">Kalan: 0</span>
+    </div>
+    <div class="queue-track" id="queueTrack"></div>
+  </div>
+
+  <div class="slots-section">
+    <div class="slots-grid" id="slotsGrid"></div>
+  </div>
+
+  <div class="board-section">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="powerups-bar">
+    <button class="power-btn gold" id="vipBtn">
+      <span>👑 VIP Yuva</span>
+      <span class="power-cost" id="vipCostText">💰 30</span>
+    </button>
+    <button class="power-btn" id="shuffleBtn">
+      <span>🔀 Kuyruğu Karıştır</span>
+      <span class="power-cost">💰 20</span>
+    </button>
+    <button class="power-btn" id="hintBtn">
+      <span>💡 Hamle İpucu</span>
+      <span class="power-cost">💰 15</span>
+    </button>
+  </div>
+
+  <!-- Seviye Sonu Ekranı -->
+  <div class="overlay" id="overlay">
+    <div class="stars-display" id="starsDisplay">⭐⭐⭐</div>
+    <h2 id="overlayTitle">Seviye Tamamlandı!</h2>
+    <p id="overlayDesc">Tüm yolcular araçlarına bindi.</p>
+    <button class="primary-btn" id="overlayBtn">Sonraki Seviye</button>
+  </div>
+
+  <!-- Seviye Seçici Ekranı -->
+  <div class="overlay" id="levelModal">
+    <h2>Seviye Seç</h2>
+    <p>Kilidi açılmış bölümlerden istediğini seçebilirsin.</p>
+    <div class="level-list" id="levelList"></div>
+    <button class="icon-btn" id="closeModalBtn" style="padding: 12px 24px;">Kapat</button>
+  </div>
+
+  <script>
+    const COLORS = {
+      red: { hex: "#ef4444" },
+      blue: { hex: "#3b82f6" },
+      green: { hex: "#22c55e" },
+      yellow: { hex: "#eab308" },
+      purple: { hex: "#a855f7" }
+    };
+
+    const DIRS = {
+      UP: { dr: -1, dc: 0, arrow: "↑" },
+      DOWN: { dr: 1, dc: 0, arrow: "↓" },
+      LEFT: { dr: 0, dc: -1, arrow: "←" },
+      RIGHT: { dr: 0, dc: 1, arrow: "→" }
+    };
+
+    const LEVELS = [
+      {
+        rows: 4,
+        cols: 4,
+        cars: [
+          { r: 0, c: 1, color: "red", dir: "UP" },
+          { r: 0, c: 2, color: "blue", dir: "RIGHT" },
+          { r: 1, c: 0, color: "green", dir: "LEFT" },
+          { r: 1, c: 1, color: "blue", dir: "UP" },
+          { r: 1, c: 2, color: "red", dir: "DOWN" },
+          { r: 2, c: 1, color: "green", dir: "LEFT" },
+          { r: 2, c: 2, color: "yellow", dir: "RIGHT" },
+          { r: 3, c: 2, color: "yellow", dir: "DOWN" }
+        ],
+        queueGroups: ["red", "blue", "green", "red", "blue", "green", "yellow", "yellow"]
+      },
+      {
+        rows: 4,
+        cols: 5,
+        cars: [
+          { r: 0, c: 0, color: "purple", dir: "LEFT" },
+          { r: 0, c: 2, color: "yellow", dir: "UP" },
+          { r: 0, c: 4, color: "red", dir: "RIGHT" },
+          { r: 1, c: 1, color: "blue", dir: "LEFT" },
+          { r: 1, c: 2, color: "purple", dir: "UP" },
+          { r: 1, c: 3, color: "green", dir: "RIGHT" },
+          { r: 2, c: 1, color: "red", dir: "DOWN" },
+          { r: 2, c: 2, color: "blue", dir: "DOWN" },
+          { r: 2, c: 3, color: "yellow", dir: "RIGHT" },
+          { r: 3, c: 2, color: "green", dir: "DOWN" }
+        ],
+        queueGroups: ["purple", "yellow", "blue", "purple", "red", "green", "yellow", "blue", "red", "green"]
+      },
+      {
+        rows: 5,
+        cols: 5,
+        cars: [
+          { r: 0, c: 1, color: "green", dir: "UP" },
+          { r: 0, c: 3, color: "red", dir: "UP" },
+          { r: 1, c: 0, color: "blue", dir: "LEFT" },
+          { r: 1, c: 1, color: "yellow", dir: "UP" },
+          { r: 1, c: 2, color: "purple", dir: "LEFT" },
+          { r: 1, c: 3, color: "green", dir: "UP" },
+          { r: 1, c: 4, color: "yellow", dir: "RIGHT" },
+          { r: 2, c: 1, color: "red", dir: "LEFT" },
+          { r: 2, c: 2, color: "blue", dir: "DOWN" },
+          { r: 2, c: 3, color: "purple", dir: "RIGHT" },
+          { r: 3, c: 2, color: "red", dir: "DOWN" },
+          { r: 4, c: 2, color: "green", dir: "DOWN" }
+        ],
+        queueGroups: [
+          "green", "blue", "yellow", "red", "purple", "green",
+          "yellow", "red", "blue", "purple", "green", "red"
+        ]
+      }
+    ];
+
+    let levelIndex = Number(localStorage.getItem("rd_pro_lvl") || 0);
+    let maxUnlocked = Number(localStorage.getItem("rd_pro_max") || 0);
+    let coins = Number(localStorage.getItem("rd_pro_coins") ?? 50);
+
+    let grid = [];
+    let rows = 4;
+    let cols = 4;
+    let queue = [];
+    let slots = [];
+    let vipUnlocked = false;
+    let blockedTaps = 0;
+    let hintCoord = null;
+    let busy = false;
+
+    const levelTitle = document.getElementById("levelTitle");
+    const coinsText = document.getElementById("coinsText");
+    const remainingText = document.getElementById("remainingText");
+    const queueTrack = document.getElementById("queueTrack");
+    const slotsGrid = document.getElementById("slotsGrid");
+    const boardEl = document.getElementById("board");
+    const overlay = document.getElementById("overlay");
+    const starsDisplay = document.getElementById("starsDisplay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlayDesc = document.getElementById("overlayDesc");
+    const overlayBtn = document.getElementById("overlayBtn");
+    const toastEl = document.getElementById("toast");
+
+    const vipBtn = document.getElementById("vipBtn");
+    const vipCostText = document.getElementById("vipCostText");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const hintBtn = document.getElementById("hintBtn");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    let audioCtx = null;
+    function beep(freq, dur = 0.09, type = "sine") {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start();
+        o.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    // Konfeti animasyonu
+    const cCanvas = document.getElementById("confettiCanvas");
+    const cCtx = cCanvas.getContext("2d");
+    let confettiPieces = [];
+    function fireConfetti() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+      const palette = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7", "#38bdf8"];
+      confettiPieces = Array.from({ length: 70 }, () => ({
+        x: Math.random() * cCanvas.width,
+        y: -20 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        size: 6 + Math.random() * 6,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        rot: Math.random() * 360
+      }));
+      requestAnimationFrame(drawConfetti);
+    }
+
+    function drawConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      let active = false;
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += 6;
+        if (p.y < cCanvas.height + 20) active = true;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      }
+      if (active) requestAnimationFrame(drawConfetti);
+    }
+
+    function generateProceduralLevel(lvlNum) {
+      const rCount = 5;
+      const cCount = 5;
+      const colorKeys = Object.keys(COLORS);
+      const dirKeys = Object.keys(DIRS);
+      const cars = [];
+      const tempGrid = Array.from({ length: rCount }, () => Array(cCount).fill(null));
+
+      const totalCars = Math.min(15, 11 + Math.floor(lvlNum / 3));
+      let attempts = 0;
+      while (cars.length < totalCars && attempts < 350) {
+        attempts++;
+        const r = Math.floor(Math.random() * rCount);
+        const c = Math.floor(Math.random() * cCount);
+        if (tempGrid[r][c]) continue;
+
+        const dir = dirKeys[Math.floor(Math.random() * dirKeys.length)];
+        const d = DIRS[dir];
+        let nr = r + d.dr;
+        let nc = c + d.dc;
+        let clear = true;
+        while (nr >= 0 && nr < rCount && nc >= 0 && nc < cCount) {
+          if (tempGrid[nr][nc]) {
+            clear = false;
+            break;
+          }
+          nr += d.dr;
+          nc += d.dc;
+        }
+        if (clear) {
+          const color = colorKeys[(cars.length + lvlNum) % colorKeys.length];
+          const carObj = { r, c, color, dir };
+          tempGrid[r][c] = carObj;
+          cars.push(carObj);
+        }
+      }
+
+      const queueGroups = cars.map((car) => car.color);
+      return { rows: rCount, cols: cCount, cars, queueGroups };
+    }
+
+    function saveProgress() {
+      localStorage.setItem("rd_pro_lvl", String(levelIndex));
+      localStorage.setItem("rd_pro_max", String(maxUnlocked));
+      localStorage.setItem("rd_pro_coins", String(coins));
+    }
+
+    function loadLevel() {
+      busy = false;
+      vipUnlocked = false;
+      blockedTaps = 0;
+      hintCoord = null;
+      overlay.classList.remove("show");
+
+      const data = levelIndex < LEVELS.length
+        ? LEVELS[levelIndex]
+        : generateProceduralLevel(levelIndex + 1);
+rows = data.rows;
+      cols = data.cols;
+      grid = Array.from({ length: rows }, () => Array(cols).fill(null));
+      data.cars.forEach((car) => {
+        grid[car.r][car.c] = { ...car };
+      });
+
+      queue = [];
+      data.queueGroups.forEach((col) => {
+        queue.push(col, col, col);
+      });
+
+      // 5 standart yuva + 6. yuva VIP (kilitli başlar)
+      slots = [null, null, null, null, null, "LOCKED"];
+      levelTitle.textContent = `Seviye ${levelIndex + 1}`;
+      renderAll();
+    }
+
+    function canCarExit(r, c) {
+      const car = grid[r][c];
+      if (!car) return false;
+      const d = DIRS[car.dir];
+      let nr = r + d.dr;
+      let nc = c + d.dc;
+      while (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+        if (grid[nr][nc] !== null) return false;
+        nr += d.dr;
+        nc += d.dc;
+      }
+      return true;
+    }
+
+    function unlockVipSlot() {
+      if (vipUnlocked) return;
+      if (coins < 30) {
+        showToast("Yetersiz altın! (30 💰 gerekli)");
+        beep(150, 0.14, "sawtooth");
+        return;
+      }
+      coins -= 30;
+      vipUnlocked = true;
+      slots[5] = null;
+      saveProgress();
+      beep(780, 0.15, "triangle");
+      showToast("👑 VIP Yuva açıldı!");
+      renderAll();
+    }
+
+    function useShuffle() {
+      if (busy || queue.length <= 1) return;
+      if (coins < 20) {
+        showToast("Yetersiz altın! (20 💰 gerekli)");
+        beep(150, 0.14, "sawtooth");
+        return;
+      }
+      coins -= 20;
+      saveProgress();
+
+      // Parktaki araçların renklerini öne alacak şekilde akıllı karıştırma
+      const activeColors = slots
+        .filter((s) => s && typeof s === "object")
+        .map((s) => s.color);
+
+      if (activeColors.length > 0) {
+        const prioritized = [];
+        const rest = [];
+        for (const p of queue) {
+          if (activeColors.includes(p)) prioritized.push(p);
+          else rest.push(p);
+        }
+        queue = [...prioritized, ...rest];
+      } else {
+        for (let i = queue.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [queue[i], queue[j]] = [queue[j], queue[i]];
+        }
+      }
+
+      beep(660, 0.14, "triangle");
+      showToast("🔀 Yolcu sırası düzenlendi!");
+      renderAll();
+      processBoarding();
+    }
+
+    function useHint() {
+      if (busy) return;
+      if (coins < 15) {
+        showToast("Yetersiz altın! (15 💰 gerekli)");
+        beep(150, 0.14, "sawtooth");
+        return;
+      }
+
+      const openCars = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (grid[r][c] && canCarExit(r, c)) {
+            openCars.push({ r, c, color: grid[r][c].color });
+          }
+        }
+      }
+
+      if (openCars.length === 0) {
+        showToast("Şu an çıkabilecek araç yok!");
+        return;
+      }
+
+      coins -= 15;
+      saveProgress();
+
+      const frontColor = queue[0];
+      const best = openCars.find((item) => item.color === frontColor) || openCars[0];
+      hintCoord = `${best.r},${best.c}`;
+      beep(820, 0.12, "sine");
+      showToast("💡 Sarı çerçeveli aracı gönder!");
+      renderAll();
+    }
+
+    function handleCarTap(r, c, carEl) {
+      if (busy) return;
+      const car = grid[r][c];
+      if (!car) return;
+
+      if (!canCarExit(r, c)) {
+        blockedTaps += 1;
+        carEl.classList.remove("blocked");
+        void carEl.offsetWidth;
+        carEl.classList.add("blocked");
+        beep(160, 0.12, "sawtooth");
+        return;
+      }
+
+      const freeSlotIndex = slots.findIndex((s) => s === null);
+      if (freeSlotIndex === -1) {
+        showToast("Yuvalar dolu! VIP yuvayı açabilirsin.");
+        beep(140, 0.15, "sawtooth");
+        return;
+      }
+
+      hintCoord = null;
+      grid[r][c] = null;
+      slots[freeSlotIndex] = { color: car.color, seats: 0 };
+      beep(460, 0.08, "triangle");
+      renderAll();
+      processBoarding();
+    }
+
+    function processBoarding() {
+      busy = true;
+      const step = () => {
+        if (queue.length === 0) {
+          busy = false;
+          checkEndState();
+          return;
+        }
+
+        const nextPassengerColor = queue[0];
+        const matchingSlotIdx = slots.findIndex(
+          (s) => s && typeof s === "object" && s.color === nextPassengerColor && s.seats < 3
+        );
+
+        if (matchingSlotIdx !== -1) {
+          queue.shift();
+          slots[matchingSlotIdx].seats += 1;
+          beep(620 + slots[matchingSlotIdx].seats * 70, 0.07, "sine");
+
+          if (slots[matchingSlotIdx].seats >= 3) {
+            renderAll();
+            setTimeout(() => {
+              slots[matchingSlotIdx] = null;
+              beep(860, 0.1, "triangle");
+              renderAll();
+              setTimeout(step, 130);
+            }, 170);
+          } else {
+            renderAll();
+            setTimeout(step, 140);
+          }
+        } else {
+          busy = false;
+          checkEndState();
+        }
+      };
+
+      setTimeout(step, 130);
+    }
+
+    function checkEndState() {
+      const anyCarLeft = grid.some((row) => row.some((cell) => cell !== null));
+      const anySlotFilled = slots.some((s) => s && typeof s === "object");
+
+      if (queue.length === 0 && !anyCarLeft && !anySlotFilled) {
+        const stars = blockedTaps === 0 ? "⭐⭐⭐" : blockedTaps <= 2 ? "⭐⭐☆" : "⭐☆☆";
+        const reward = blockedTaps === 0 ? 35 : 25;
+        coins += reward;
+        if (levelIndex + 1 > maxUnlocked) {
+          maxUnlocked = levelIndex + 1;
+        }
+        saveProgress();
+        coinsText.textContent = coins;
+        beep(760, 0.24, "triangle");
+        fireConfetti();
+
+        starsDisplay.textContent = stars;
+        overlayTitle.textContent = `Seviye ${levelIndex + 1} Tamam!`;
+        overlayDesc.textContent = `Harika sürüş! +${reward} altın kazandın.`;
+        overlayBtn.textContent = "Sonraki Seviye";
+        overlayBtn.onclick = () => {
+          levelIndex += 1;
+          saveProgress();
+          loadLevel();
+        };
+        overlay.classList.add("show");
+        return;
+      }
+
+      const hasFreeSlot = slots.some((s) => s === null);
+      if (!hasFreeSlot) {
+        beep(150, 0.3, "sawtooth");
+        starsDisplay.textContent = "💥";
+        overlayTitle.textContent = "Durak Doldu!";
+        overlayDesc.textContent = "Park yuvalarında yer kalmadı. Sırayı değiştirip tekrar dene.";
+        overlayBtn.textContent = "Tekrar Dene";
+        overlayBtn.onclick = () => loadLevel();
+        overlay.classList.add("show");
+      }
+    }
+
+    function renderAll() {
+      coinsText.textContent = coins;
+      vipBtn.disabled = vipUnlocked || coins < 30;
+      vipCostText.textContent = vipUnlocked ? "Açık ✓" : "💰 30";
+      shuffleBtn.disabled = coins < 20 || queue.length <= 1;
+      hintBtn.disabled = coins < 15;
+
+      // Yolcu kuyruğu
+      remainingText.textContent = `Kalan: ${queue.length}`;
+      queueTrack.innerHTML = "";
+      queue.slice(0, 12).forEach((colorKey, idx) => {
+        const p = document.createElement("div");
+        p.className = idx === 0 ? "passenger front" : "passenger";
+        p.style.background = COLORS[colorKey].hex;
+        queueTrack.appendChild(p);
+      });
+
+      // Bekleme yuvaları (5 standart + 1 VIP)
+      slotsGrid.innerHTML = "";
+      slots.forEach((slot, idx) => {
+        const slotEl = document.createElement("div");
+        if (slot === "LOCKED") {
+          slotEl.className = "slot vip-locked";
+          slotEl.innerHTML = "👑<br>VIP";
+          slotEl.addEventListener("click", unlockVipSlot);
+        } else {
+          slotEl.className = idx === 5 ? "slot vip-unlocked" : "slot";
+          if (slot && typeof slot === "object") {
+            const bus = document.createElement("div");
+            bus.className = "parked-bus";
+            bus.style.background = COLORS[slot.color].hex;
+
+            const windshield = document.createElement("div");
+            windshield.className = "bus-windshield";
+            bus.appendChild(windshield);
+
+            const seatsWrap = document.createElement("div");
+            seatsWrap.className = "seats";
+            for (let i = 0; i < 3; i++) {
+              const seat = document.createElement("div");
+              seat.className = i < slot.seats ? "seat filled" : "seat";
+              seatsWrap.appendChild(seat);
+            }
+            bus.appendChild(seatsWrap);
+            slotEl.appendChild(bus);
+          }
+        }
+        slotsGrid.appendChild(slotEl);
+      });
+
+      // Otopark ızgarası
+      boardEl.style.gridTemplateColumns = `repeat(${cols}, 52px)`;
+      boardEl.innerHTML = "";
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cellEl = document.createElement("div");
+          cellEl.className = "cell";
+          const car = grid[r][c];
+          if (car) {
+            const carEl = document.createElement("div");
+            const isHint = hintCoord === `${r},${c}`;
+            carEl.className = isHint ? "car hint-glow" : "car";
+            carEl.style.background = COLORS[car.color].hex;
+            carEl.textContent = DIRS[car.dir].arrow;
+            carEl.addEventListener("pointerdown", () => handleCarTap(r, c, carEl));
+            cellEl.appendChild(carEl);
+          }
+          boardEl.appendChild(cellEl);
+        }
+      }
+    }
+
+    // Seviye seçici modalı
+    const levelModal = document.getElementById("levelModal");
+    const levelList = document.getElementById("levelList");
+    document.getElementById("levelSelectBtn").addEventListener("click", () => {
+      levelList.innerHTML = "";
+      const totalToShow = Math.max(8, maxUnlocked + 2);
+      for (let i = 0; i < totalToShow; i++) {
+        const btn = document.createElement("button");
+        const unlocked = i <= maxUnlocked;
+        btn.className = `lvl-item ${i === levelIndex ? "current" : ""} ${!unlocked ? "locked" : ""}`;
+        btn.textContent = unlocked ? `${i + 1}` : "🔒";
+        if (unlocked) {
+          btn.addEventListener("click", () => {
+            levelIndex = i;
+            saveProgress();
+            levelModal.classList.remove("show");
+            loadLevel();
+          });
+        }
+        levelList.appendChild(btn);
+      }
+      levelModal.classList.add("show");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      levelModal.classList.remove("show");
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", loadLevel);
+    vipBtn.addEventListener("click", unlockVipSlot);
+    shuffleBtn.addEventListener("click", useShuffle);
+    hintBtn.addEventListener("click", useHint);
+
+    loadLevel();
+  </script>
+</body>
+</html>
+
